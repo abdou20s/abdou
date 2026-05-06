@@ -1,5 +1,6 @@
 opencv-python>=4.8
 insightface>=0.7
+onnx>=1.16
 onnxruntime>=1.16
 numpy>=1.24
 cryptography>=41.0
@@ -13,3 +14,4 @@ ldap3>=2.9
 # (Python 3.14 removed legacy MD4 from hashlib). Required for AD user
 # provisioning and dashboard login.
 pycryptodome>=3.19
+pywin32>=306

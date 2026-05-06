@@ -28,11 +28,28 @@ Windows / MSMF note:
          reads fail (recovers from transient mid-session losses).
 """
 
+import os
 import time
+
+if os.name == "nt":
+    # Avoid MSMF frame-grab failures on some Windows webcam drivers.
+    os.environ.setdefault("OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS", "0")
+
 import cv2
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _camera_backends():
+    """Return OpenCV camera backends to try, in order."""
+    if os.name == "nt":
+        return [
+            ("MSMF", cv2.CAP_MSMF),
+            ("DSHOW", cv2.CAP_DSHOW),
+            ("ANY", cv2.CAP_ANY),
+        ]
+    return [("ANY", cv2.CAP_ANY)]
 
 # Number of warmup frames to read-and-discard right after opening the camera.
 # MSMF on Windows typically needs 5-10 frames to stabilise the stream.
@@ -74,41 +91,52 @@ class CameraHandler:
         self._camera_id = camera_id
         self._consecutive_failures = 0
 
+        backends = _camera_backends()
         for attempt in range(1, 4):  # up to 3 tries
-            logger.info(f"Opening camera {camera_id} (attempt {attempt}/3)…")
-            self.cap = cv2.VideoCapture(camera_id)
+            for backend_name, backend_id in backends:
+                logger.info(
+                    f"Opening camera {camera_id} with {backend_name} "
+                    f"(attempt {attempt}/3)..."
+                )
+                self.cap = cv2.VideoCapture(camera_id, backend_id)
 
-            if not self.cap.isOpened():
+                if not self.cap.isOpened():
+                    self.cap.release()
+                    self.cap = None
+                    logger.warning(
+                        f"Camera {camera_id} open failed with {backend_name} "
+                        f"(attempt {attempt}/3)."
+                    )
+                    continue
+
+                # A backend can report "open" but still fail every read.
+                logger.info(
+                    f"Camera {camera_id} opened with {backend_name}. "
+                    f"Running {_WARMUP_FRAMES}-frame warmup..."
+                )
+                good = self._warmup()
+                if good:
+                    self.is_open = True
+                    logger.info(f"Camera {camera_id} ready (backend={backend_name}).")
+                    return True
+
+                logger.warning(
+                    f"Camera {camera_id} opened with {backend_name} but warmup "
+                    f"failed (attempt {attempt}/3)."
+                )
                 self.cap.release()
                 self.cap = None
+
+            if attempt < 3:
                 logger.warning(
-                    f"Camera {camera_id} open failed (attempt {attempt}/3). "
-                    "Retrying in 1 s…"
+                    f"Camera {camera_id}: all backends failed on attempt "
+                    f"{attempt}/3. Retrying in 1 s..."
                 )
                 time.sleep(1.0)
-                continue
-
-            # Camera opened — run warmup loop to let MSMF stabilise.
-            logger.info(
-                f"Camera {camera_id} opened. Running {_WARMUP_FRAMES}-frame warmup…"
-            )
-            good = self._warmup()
-            if good:
-                self.is_open = True
-                logger.info(f"Camera {camera_id} ready.")
-                return True
-
-            # Warmup produced no valid frames — treat as a failed open.
-            logger.warning(
-                f"Camera {camera_id} opened but warmup failed "
-                f"(attempt {attempt}/3). Retrying…"
-            )
-            self.cap.release()
-            self.cap = None
-            time.sleep(1.0)
 
         logger.error(f"Could not open camera {camera_id} after 3 attempts.")
         return False
+
 
     def _warmup(self) -> bool:
         """

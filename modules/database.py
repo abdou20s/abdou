@@ -76,7 +76,7 @@ class Database:
         """
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
 
-        conn = sqlite3.connect(path)
+        conn = sqlite3.connect(path, check_same_thread=False)
         cls._create_schema(conn)
 
         # Check whether crypto metadata (salt + verifier) is already
@@ -86,14 +86,18 @@ class Database:
         rows = dict(conn.execute("SELECT key, value FROM metadata").fetchall())
         has_crypto = ("salt" in rows) and ("verifier" in rows)
 
-        if not has_crypto:
-            # First-run path: bootstrap the crypto material.
-            engine = cls._initialise_crypto(conn, password)
-            logger.info(f"Initialised encrypted database at {path}")
-        else:
-            # Re-open path: verify the password against the stored verifier.
-            engine = cls._verify_crypto(conn, password)
-            logger.info(f"Opened encrypted database at {path}")
+        try:
+            if not has_crypto:
+                # First-run path: bootstrap the crypto material.
+                engine = cls._initialise_crypto(conn, password)
+                logger.info(f"Initialised encrypted database at {path}")
+            else:
+                # Re-open path: verify the password against the stored verifier.
+                engine = cls._verify_crypto(conn, password)
+                logger.info(f"Opened encrypted database at {path}")
+        except Exception:
+            conn.close()
+            raise
 
         return cls(conn, engine, path)
 

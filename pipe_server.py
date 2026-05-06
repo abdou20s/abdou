@@ -211,17 +211,17 @@ def _build_security_attributes():
         D:                       (DACL follows)
         (A;;GA;;;SY)             Allow Generic All to SYstem
         (A;;GA;;;BA)             Allow Generic All to Builtin Administrators
+        (A;;GRGW;;;IU)           Allow local Interactive Users to test the pipe
 
-    We deliberately do NOT grant access to "Authenticated Users" or any
-    interactive-user SID, because the only legitimate caller of this
-    pipe is LogonUI/SYSTEM.
+    The IU grant is only for this local prototype so you can run a pipe
+    probe from your desktop session. Remove it for a hardened deployment.
     """
     import win32security
     sd = win32security.SECURITY_DESCRIPTOR()
     sd.SetSecurityDescriptorDacl(
         1,
         win32security.ConvertStringSecurityDescriptorToSecurityDescriptor(
-            "D:(A;;GA;;;SY)(A;;GA;;;BA)", 1
+            "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)", 1
         ).GetSecurityDescriptorDacl(),
         0,
     )
@@ -250,7 +250,7 @@ def serve_forever(recognizer: Recognizer):
                     | win32pipe.PIPE_WAIT
                     | win32pipe.PIPE_REJECT_REMOTE_CLIENTS
                 ),
-                1,                # max instances: only one connection at a time
+                4,                # tolerate a stale/test client while LogonUI retries
                 PIPE_BUFSIZE,     # out buffer
                 PIPE_BUFSIZE,     # in buffer
                 0,                # default timeout
