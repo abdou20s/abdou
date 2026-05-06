@@ -1,0 +1,25 @@
+2026-05-06 18:27:46,670  INFO     modules.database  Opened encrypted database at data\facelock.db
+2026-05-06 18:27:46,702  INFO     modules.face_detector  FaceDetector ready (Haar cascade + eye landmarks).
+2026-05-06 18:27:49,588  INFO     modules.face_encoder  FaceEncoder: ArcFace model loaded.
+2026-05-06 18:27:52,355  INFO     modules.camera_handler  Camera 0 initialised.
+2026-05-06 23:12:39,011  INFO     modules.database  Opened encrypted database at data\facelock.db
+2026-05-06 23:12:39,046  INFO     modules.face_detector  FaceDetector ready (Haar cascade + eye landmarks).
+2026-05-06 23:12:42,084  INFO     modules.face_encoder  FaceEncoder: ArcFace model loaded.
+2026-05-06 23:12:42,213  WARNING  modules.camera_handler  Camera 0 open failed (attempt 1/3). Retrying in 0.5 s…
+2026-05-06 23:12:42,800  WARNING  modules.camera_handler  Camera 0 open failed (attempt 2/3). Retrying in 0.5 s…
+2026-05-06 23:12:43,405  WARNING  modules.camera_handler  Camera 0 open failed (attempt 3/3). Retrying in 0.5 s…
+2026-05-06 23:12:43,905  ERROR    modules.camera_handler  Could not open camera 0 after 3 attempts.
+2026-05-06 23:12:57,912  INFO     modules.database  Opened encrypted database at data\facelock.db
+2026-05-06 23:12:57,957  INFO     modules.face_detector  FaceDetector ready (Haar cascade + eye landmarks).
+2026-05-06 23:13:01,000  INFO     modules.face_encoder  FaceEncoder: ArcFace model loaded.
+2026-05-06 23:13:01,331  INFO     modules.camera_handler  Camera 0 initialised (backend=DSHOW, attempt 1).
+2026-05-06 23:13:10,012  INFO     modules.camera_handler  Camera released.
+2026-05-06 23:30:36,755  INFO     modules.database  Opened encrypted database at data\facelock.db
+2026-05-06 23:30:36,794  INFO     modules.face_detector  FaceDetector ready (Haar cascade + eye landmarks).
+2026-05-06 23:30:41,386  INFO     modules.face_encoder  FaceEncoder: ArcFace model loaded.
+2026-05-06 23:30:41,387  INFO     modules.camera_handler  Opening camera 0 (attempt 1/3)…
+2026-05-06 23:30:43,514  INFO     modules.camera_handler  Camera 0 opened. Running 20-frame warmup…
+2026-05-06 23:30:44,757  INFO     modules.camera_handler  Camera 0 ready.
+2026-05-06 23:31:09,727  INFO     modules.database  Embedding stored (encrypted) for user 'abcd'.
+2026-05-06 23:31:09,727  INFO     modules.authenticator  enroll_user: 'abcd' enrolled with 10 samples.
+2026-05-06 23:31:10,015  INFO     modules.camera_handler  Camera released.

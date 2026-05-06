@@ -1,0 +1,15 @@
+opencv-python>=4.8
+insightface>=0.7
+onnxruntime>=1.16
+numpy>=1.24
+cryptography>=41.0
+Pillow>=10.0
+# customtkinter is the spec-recommended UI framework (Section 5.1).
+# Optional — the ui/ windows fall back to plain tkinter if it's missing.
+customtkinter>=5.2
+flask>=3.0
+ldap3>=2.9
+# pycryptodome is needed by ldap3 for NTLM authentication on Python 3.14+
+# (Python 3.14 removed legacy MD4 from hashlib). Required for AD user
+# provisioning and dashboard login.
+pycryptodome>=3.19
